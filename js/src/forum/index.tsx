@@ -10,7 +10,7 @@ export { default as extend } from './extend';
 
 app.initializers.add('datlechin-silent-edit', () => {
   extend(PostControls, 'moderationControls', function (items: ItemList<Mithril.Children>, post: Post) {
-    if (!post.canClearLastEdit() || !post.editedUser()) return;
+    if (!post.canClearLastEdit() || !post.isEdited()) return;
 
     items.add(
       'clearLastEdit',
