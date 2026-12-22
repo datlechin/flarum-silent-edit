@@ -107,6 +107,26 @@ class ClearsLastEditTest extends TestCase
     }
 
     #[Test]
+    public function is_edited_cannot_be_sent_when_creating_a_post(): void
+    {
+        $response = $this->send(
+            $this->request('POST', '/api/posts', [
+                'authenticatedAs' => 1,
+                'json' => [
+                    'data' => [
+                        'type' => 'posts',
+                        'attributes' => ['content' => 'A reply', 'isEdited' => false],
+                        'relationships' => ['discussion' => ['data' => ['type' => 'discussions', 'id' => '1']]],
+                    ],
+                ],
+            ])
+        );
+
+        $this->assertSame(403, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertSame(1, Post::query()->count());
+    }
+
+    #[Test]
     public function the_post_says_who_can_clear_the_last_edit(): void
     {
         $this->assertTrue($this->canClearLastEdit(3));
