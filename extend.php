@@ -19,19 +19,23 @@ use Flarum\Post\Post;
 
 return [
     (new Extend\Frontend('forum'))
-        ->js(__DIR__ . '/js/dist/forum.js'),
+        ->js(__DIR__.'/js/dist/forum.js'),
 
     (new Extend\Frontend('admin'))
-        ->js(__DIR__ . '/js/dist/admin.js'),
+        ->js(__DIR__.'/js/dist/admin.js'),
 
-    new Extend\Locales(__DIR__ . '/locale'),
+    new Extend\Locales(__DIR__.'/locale'),
+
+    (new Extend\Policy())
+        ->modelPolicy(Post::class, Access\PostPolicy::class),
 
     (new Extend\ApiResource(PostResource::class))
         ->fields(fn () => [
             Schema\Boolean::make('canClearLastEdit')
-                ->get(fn (Post $post, Context $context) => $context->getActor()->can('canClearLastEdit', $post)),
+                ->get(fn (Post $post, Context $context) => $context->getActor()->can('clearLastEdit', $post)),
             Schema\Boolean::make('isEdited')
-                ->writable(fn (Post $post, Context $context) => $context->getActor()->can('canClearLastEdit', $post))
+                ->visible(false)
+                ->writable(fn (Post $post, Context $context) => $context->updating() && $context->getActor()->can('clearLastEdit', $post))
                 ->set(function (Post $post, bool $value) {
                     if (! $value) {
                         $post->edited_at = null;

@@ -1,11 +1,16 @@
 import app from 'flarum/forum/app';
 import { extend } from 'flarum/common/extend';
 import Button from 'flarum/common/components/Button';
+import type Post from 'flarum/common/models/Post';
+import type ItemList from 'flarum/common/utils/ItemList';
 import PostControls from 'flarum/forum/utils/PostControls';
+import type Mithril from 'mithril';
 
-app.initializers.add('datlechin/flarum-silent-edit', () => {
-  extend(PostControls, 'moderationControls', function (items, post) {
-    if (!post.attribute('canClearLastEdit') || !post.editedUser()) return;
+export { default as extend } from './extend';
+
+app.initializers.add('datlechin-silent-edit', () => {
+  extend(PostControls, 'moderationControls', function (items: ItemList<Mithril.Children>, post: Post) {
+    if (!post.canClearLastEdit() || !post.isEdited()) return;
 
     items.add(
       'clearLastEdit',
@@ -16,6 +21,6 @@ app.initializers.add('datlechin/flarum-silent-edit', () => {
   });
 });
 
-function clearLastEdit(post) {
+function clearLastEdit(post: Post) {
   return post.save({ isEdited: false }).then(() => m.redraw());
 }
